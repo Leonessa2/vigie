@@ -1,0 +1,5 @@
+# Version du moteur commun. outils/prendre_moteur.sh la télécharge dans moteur/
+# (ignoré par git). Ne jamais modifier moteur/ d'ici.
+depot   = Leonessa2/charpente
+version = 1.3.0
+commit  = fbeed5b7053aa32a6f41a1388786fb52432b897d

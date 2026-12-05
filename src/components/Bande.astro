@@ -1,0 +1,15 @@
+---
+// Une plateforme en pleine largeur : son nom, son objet, sa couleur, son état daté.
+import Etat from './Etat.astro';
+import Objet from './Objet.astro';
+import { jour } from '../../lib/donnees.mjs';
+const { p, note = false, niveau: H = 'h2' } = Astro.props;
+---
+<li class={`bande c-${p.couleur}${p.nomCourt.length > 18 ? ' bande--long' : ''}`} style={`--l:${p.largeur}`} data-categorie={p.category} data-chaine={p.chaineId} data-etat={p.status}>
+  <H class="bande__n"><a href={`/platforms/${p.slug}/`}>{p.nomCourt}</a>{p.precision && <small>{p.precision}</small>}</H>
+  <Objet nom={p.visuel} sizes="(max-width:860px) 104px, 160px" />
+  <div class="bande__d">
+    <p>{note ? p.status_note : p.sells}</p>
+    <p><Etat etat={p.status} /> as of <time datetime={p.status_date}>{jour(p.status_date)}</time></p>
+  </div>
+</li>

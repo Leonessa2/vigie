@@ -1,0 +1,15 @@
+---
+// Une grande plateforme : son nom, sa dernière nouvelle (ou ce qu'elle vend), son état daté.
+import Etat from './Etat.astro';
+import Objet from './Objet.astro';
+import { jour } from '../../lib/donnees.mjs';
+const { p, une, texte = p.status_note, niveau: H = 'h3', vite = false } = Astro.props;
+---
+<li class={`tuile c-${p.couleur}`} style={`--l:${p.largeur}`} data-categorie={p.category} data-chaine={p.chaineId} data-etat={p.status}>
+  <H class="tuile__n"><a href={`/platforms/${p.slug}/`}>{p.nomCourt}</a></H>
+  <Objet nom={p.visuel} sizes="(max-width:860px) 110px, 200px" vite={vite} />
+  {une
+    ? <p class="tuile__a"><a href={une.lien} rel={une.maison ? undefined : 'noopener'}>{une.titre}</a> <time datetime={une.date}>{jour(une.date)}</time></p>
+    : <p class="tuile__a">{texte}</p>}
+  <p><Etat etat={p.status} /> as of <time datetime={p.status_date}>{jour(p.status_date)}</time></p>
+</li>

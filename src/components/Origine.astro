@@ -1,0 +1,10 @@
+---
+// D'où vient une nouvelle : plateforme, date, site d'origine.
+import { jour, hote } from '../../lib/donnees.mjs';
+const { n, nommer = true, dater = true } = Astro.props;
+---
+<p class="origine">
+  {nommer && n.fiche && <a href={`/platforms/${n.fiche.slug}/`}>{n.fiche.name}</a>}
+  {dater && <time datetime={n.date}>{jour(n.date)}</time>}
+  {n.maison ? <span class="maison">Our article</span> : <span>on {hote(n.lien).replace(/^blog\./, '')}</span>}
+</p>

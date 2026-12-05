@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Bande from '../components/Bande.astro';
+import { plateformes, jour } from '../../lib/donnees.mjs';
+const liste = plateformes.filter((p) => p.status === 'closed').sort((a, b) => b.status_date.localeCompare(a.status_date));
+---
+<Base path="/closed/" title="Closed digital collectibles platforms"
+  description="Digital collectibles platforms that have shut down, with the closing date and the source for each one, most recent first.">
+  <div class="tete tete--grise"><div class="cadre">
+    <h1>Closed platforms</h1>
+    <p>{liste.length} platforms on our list have shut down since {jour(liste.at(-1).status_date)}. The date is the day the shop, the marketplace or the accounts closed. Each profile links to the announcement or report we relied on.</p>
+  </div></div>
+  <ul class="bandes">{liste.map((p) => <Bande p={p} note />)}</ul>
+</Base>

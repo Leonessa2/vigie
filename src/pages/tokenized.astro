@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Bande from '../components/Bande.astro';
+import { plateformes } from '../../lib/donnees.mjs';
+const liste = plateformes.filter((p) => p.category === 'tokenized');
+---
+<Base path="/tokenized/" title="Tokenized physical collectibles"
+  description="Platforms that sell tokens tied to a physical collectible, such as a graded card, with their status, chain and date.">
+  <div class="tete tete--rose"><div class="cadre">
+    <h1>Tokenized physical collectibles</h1>
+    <p>On these {liste.length} platforms, what you buy is tied to a real object, most often a graded trading card. The other platforms we follow mainly sell collectibles that are digital from the start, so these have their own list.</p>
+  </div></div>
+  <ul class="bandes">{liste.map((p) => <Bande p={p} />)}</ul>
+</Base>

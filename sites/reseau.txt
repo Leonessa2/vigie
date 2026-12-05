@@ -1,0 +1,2 @@
+# Noms que le moteur ne doit pas contenir. Volontairement limité à ce site.
+digitalcollectible.net

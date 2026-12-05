@@ -1,0 +1,9 @@
+---
+// Gabarit du site : toute la page vient du moteur. Tant que le site n'est pas
+// en ligne (EN_LIGNE=1), aucune page n'est indexable.
+import Page from '../../moteur/gabarits/Page.astro';
+import Barre from '../components/Barre.astro';
+const { noindex = false } = Astro.props;
+const essai = process.env.EN_LIGNE !== '1';
+---
+<Page {...Astro.props} lang="en" noindex={noindex || essai}><script is:inline slot="tete" type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[data-ouvrir-palette]' } }] }, eagerness: 'moderate' }] })} /><slot name="tete" slot="tete" /><slot /><Barre /></Page>

@@ -1,0 +1,17 @@
+---
+// Navigation du téléphone, fixée en bas de l'écran. La recherche ouvre la palette du moteur.
+const liens = [
+  ['/', 'News', 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h3.5'],
+  ['/platforms/', 'Platforms', 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'],
+  ['/articles/', 'Articles', 'M5 20l1-4L16.5 5.5a2.1 2.1 0 0 1 3 3L9 19zM14 8l3 3M5 20h14'],
+  ['/closed/', 'Closed', 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 14.5v2'],
+  [null, 'Search', 'M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14M20 20l-3.8-3.8'],
+];
+---
+<nav class="barre" aria-label="Quick navigation">
+  {liens.map(([url, nom, trait]) => (
+    <a href={url || '/'} data-ouvrir-palette={url ? undefined : ''}>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={trait} /></svg>{nom}
+    </a>
+  ))}
+</nav>

@@ -1,0 +1,29 @@
+---
+// Textes légaux du moteur, avec deux ajustements : l'indépendance vaut pour
+// toutes les plateformes, et l'adresse de contact reste à fournir.
+import Base from '../../layouts/Base.astro';
+import { DOCS, legalDoc } from '../../../moteur/lib/legal.mjs';
+import { t } from '../../../moteur/lib/i18n.mjs';
+import { jour } from '../../../lib/donnees.mjs';
+export const getStaticPaths = () => DOCS.map((doc) => ({ params: { doc } }));
+const { doc } = Astro.params;
+const { title, body } = legalDoc('en', doc);
+// Phrases du moteur qui ne sont pas vraies ici : ni espace membre, ni choix de langue.
+const FAUX = { privacy: ' Only your language preference may be stored in your browser, at your request, and it never leaves your device.',
+  terms: ' This prohibition applies <strong>including to holders of member access</strong>.' };
+const nu = body.replace(/\s*\n\s*/g, ' ');
+// Qui tient les journaux techniques : l'hébergeur et Cloudflare (05/12/2026).
+const JOURNAUX = 'to keep the site running.';
+if (doc === 'privacy' && nu.split(JOURNAUX).length !== 2) throw new Error('[legal] privacy : la phrase sur les journaux a changé, à relire');
+if (FAUX[doc] && !nu.includes(FAUX[doc])) throw new Error(`[legal] ${doc} : le texte du moteur a changé, à relire`);
+const texte = (FAUX[doc] ? nu.replace(FAUX[doc], '') : nu).replaceAll('VeVe or ECOMI', 'any platform')
+  .replaceAll('belonging to those companies', 'belonging to them')
+  .replace(/<span class="mail".*?<\/span>/g, '(contact address to be added before launch)')
+  .replace(/\d{4}-\d\d-\d\d/g, jour)
+  .replace(JOURNAUX, `${JOURNAUX} These logs are held by our host, Hostinger, and by Cloudflare, which carries the site's traffic.`);
+const parties = texte.split(/(?=<h2)/).filter((x) => x.trim()).map((x) => x.replace(/^(<h2.*?<\/h2>)(.*)$/s, '<section>$1<div>$2</div></section>')).join('');
+---
+<Base path={`/legal/${doc}/`} title={title} description={t('en', `legal.desc.${doc}`, { brand: 'DigitalCollectible' })}>
+  <div class="tete"><div class="cadre"><h1>{title}</h1></div></div>
+  <div class={`cadre texte${texte.includes('<h2') ? ' apropos' : ''}`} set:html={parties} />
+</Base>

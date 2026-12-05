@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../../moteur/lib/i18n.mjs';
+---
+<Base path="/500.html" altPaths={{}} title={t('en', 'floora.500.t')} description={t('en', 'floora.500.d')} noindex>
+  <div class="tete"><div class="cadre">
+    <h1>{t('en', 'floora.500.t')}</h1>
+    <p>{t('en', 'floora.500.d')}</p>
+    <p><a class="bouton" href="/">Go to the home page</a></p>
+  </div></div>
+</Base>

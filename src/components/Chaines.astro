@@ -1,0 +1,9 @@
+---
+// Les grandes plateformes, d'un geste : sur l'accueil et sur chaque fiche.
+import Objet from './Objet.astro';
+import { grandes } from '../../lib/donnees.mjs';
+const { ici } = Astro.props;
+---
+<nav class="chaines" aria-label="Big platforms">
+  {grandes.map((p, i) => <a class={`c-${p.couleur}`} href={`/platforms/${p.slug}/`} aria-current={p === ici ? 'page' : undefined}><Objet nom={p.visuel} sizes="46px" vite={i < 3} /><span>{p.nomCourt}</span></a>)}
+</nav>

@@ -1,0 +1,53 @@
+---
+import { existsSync } from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import Etat from '../../components/Etat.astro';
+import Objet from '../../components/Objet.astro';
+import Chaines from '../../components/Chaines.astro';
+import Nouvelles from '../../components/Nouvelles.astro';
+import { plateformes, nouvelles, modifieLe, chaines, jour, hote, vide, CATEGORIES } from '../../../lib/donnees.mjs';
+export const getStaticPaths = () => plateformes.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props;
+const siennes = nouvelles.filter((n) => n.fiche === p || n.citees?.includes(p));
+const recentes = siennes.length ? [] : nouvelles.filter((n, i, l) => l.findIndex((x) => x.source === n.source) === i).slice(0, 5);
+const voisines = chaines.find((c) => c.id === p.chaineId).fiches.filter((x) => x !== p);
+const proches = voisines.length ? voisines : plateformes.filter((x) => x !== p && x.category === p.category).slice(0, 6);
+const titre = { closed: `Has ${p.nomCourt} closed? Date and source`, active: `Is ${p.nomCourt} still active? Status and news` }[p.status] || `Is ${p.nomCourt} still open? Status and news`;
+const partage = `/visuels/partage/${p.slug}.jpg`;
+const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: titre, url: `https://digitalcollectible.net/platforms/${p.slug}/`, dateModified: modifieLe(`/platforms/${p.slug}/`),
+  about: { '@type': 'Organization', name: p.name, url: p.official_url } };
+const lignes = [['Publisher', p.publisher], ['Blockchain', p.chain], [p.status === 'closed' ? 'What it sold' : 'What it sells', p.sells],
+  ['Licences', p.licenses], ['Marketplace', p.marketplace], ['Category', p.category === 'closed' ? null : CATEGORIES[p.category]]]
+  .filter(([, v]) => !vide(v));
+---
+<Base path={`/platforms/${p.slug}/`} title={titre} image={existsSync(`public${partage}`) ? partage : null} ld={[ld]}
+  description={`${p.name} is ${p.status === 'unknown' ? 'of unknown status' : p.status} as of ${jour(p.status_date)}. ${p.status_note}`}
+  crumbs={[{ name: 'Home', url: '/' }, { name: 'Platforms', url: '/platforms/' }, { name: p.name }]}>
+  <Chaines ici={p} />
+  <div class={`tete tete--fiche c-${p.couleur}`}><div class="cadre">
+    <div>
+      <h1 style={`--l:${p.largeur}`}>{p.nomCourt}{p.precision && <small>{p.precision}</small>}</h1>
+      <p class="profil__e"><Etat etat={p.status} /> as of <time datetime={p.status_date}>{jour(p.status_date)}</time>
+        (source: {p.sourceLien ? <a href={p.sourceLien} rel="noopener">{p.sourceNom}</a> : p.sourceNom})</p>
+      <p class="profil__n">{p.status_note}</p>
+      <a class="bouton" href={p.official_url} rel="noopener">Go to {hote(p.official_url)}</a>
+    </div>
+    <Objet nom={p.visuel} haut={[210, 260, 400]} tete />
+  </div></div>
+  <div class="cadre profil">
+    <section>
+      <h2>{p.nomCourt} news</h2>
+      {siennes.length
+        ? <Nouvelles liste={siennes.slice(0, 6)} nommer={false} />
+        : <p>No headlines about {p.name} in the feeds we read.</p>}
+      {siennes.length > 6 && <details><summary>Show {siennes.length - 6} older</summary><Nouvelles liste={siennes.slice(6)} nommer={false} /></details>}
+      {recentes.length > 0 && <><h2 class="ailleurs">Latest from other sources</h2><Nouvelles liste={recentes} /></>}
+    </section>
+    <aside>
+      <h2>About {p.nomCourt}</h2>
+      <dl>{lignes.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h2 class="ailleurs">{voisines.length ? `Also on ${p.chaine}` : p.category === 'closed' ? 'Also closed' : 'Similar platforms'}</h2>
+      <ul class="voisines">{proches.map((v) => <li><a href={`/platforms/${v.slug}/`}>{v.name}</a> <span><Etat etat={v.status} /> as of <time datetime={v.status_date}>{jour(v.status_date)}</time></span></li>)}</ul>
+    </aside>
+  </div>
+</Base>

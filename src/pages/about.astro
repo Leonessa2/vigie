@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import { plateformes, fluxLus, jour, majFiches } from '../../lib/donnees.mjs';
+---
+<Base path="/about/" title="About this site"
+  description="How DigitalCollectible works: independence from every platform, how each status is established and dated, and the full list of sources.">
+  <div class="tete tete--groupe"><div class="cadre"><h1>About this site</h1><Objet nom="groupe" sizes="(max-width:860px) 92vw, 760px" tete /></div></div>
+  <div class="cadre texte apropos">
+    <section>
+      <h2>Independence</h2>
+      <div>
+        <p>DigitalCollectible is an independent site. It is not affiliated with any platform, and it is not the official site of any of them. Trademarks belong to their owners, which is why you will find no logos or brand images here. The collectibles pictured on this site are our own drawings of objects that do not exist.</p>
+      </div>
+    </section>
+    <section>
+      <h2>How a status is set</h2>
+      <div>
+        <dl class="etats">
+          <div><dt>Active</dt><dd>We found recent activity: releases, announcements or sales.</dd></div>
+          <div><dt>Paused</dt><dd>New releases have stopped, but the platform is still open.</dd></div>
+          <div><dt>Closed</dt><dd>The shop, the marketplace or the accounts have been shut down.</dd></div>
+          <div><dt>Unknown</dt><dd>We found no recent activity and no closure notice.</dd></div>
+        </dl>
+        <p>Every status carries an “as of” date and its source. A status describes that date, not today. Profiles were last reviewed on {jour(majFiches)}.</p>
+      </div>
+    </section>
+    <section>
+      <h2>How news is chosen</h2>
+      <div>
+        <p>News comes from the platforms' own feeds and from a few specialist press feeds. We show the title, a short excerpt from the feed, the date and a link to the source. We do not copy articles or images, and the news reader skips sites whose terms forbid it.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Sources</h2>
+      <div>
+        <h3>News feeds</h3>
+        <ul>{fluxLus.map((u) => <li><a href={u} rel="noopener">{u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>)}</ul>
+        <h3>Status sources</h3>
+        <ul>{plateformes.map((p) => <li><a href={`/platforms/${p.slug}/`}>{p.name}</a>: {p.sourceLien ? <a href={p.sourceLien} rel="noopener">{p.sourceNom}</a> : p.sourceNom}</li>)}</ul>
+      </div>
+    </section>
+  </div>
+</Base>

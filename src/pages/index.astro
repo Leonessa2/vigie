@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Chaines from '../components/Chaines.astro';
+import Breve from '../components/Breve.astro';
+import Etat from '../components/Etat.astro';
+import Objet from '../components/Objet.astro';
+import Tuile from '../components/Tuile.astro';
+import Origine from '../components/Origine.astro';
+import { nouvelles, derniere, grandes, parJour, parEtat, jour, majFlux, RUBRIQUES } from '../../lib/donnees.mjs';
+
+// La une : la dernière actu web3 ou pop culture, la dernière d'une plateforme, la dernière côté jouets et comics.
+const reste = [...nouvelles];
+const prendre = (ok) => reste.splice(Math.max(0, reste.findIndex(ok)), 1)[0];
+const une = [];
+// Notre article le plus récent fait la une pendant dix jours.
+const notre = reste.find((n) => n.maison && new Date(majFlux) - new Date(n.date) < 10 * 864e5);
+if (notre) une.push(reste.splice(reste.indexOf(notre), 1)[0]);
+for (const ok of [(n) => ['web3', 'culture'].includes(n.rubrique), (n) => n.fiche, (n) => n.rubrique === 'jouets']) {
+  if (une.length < 3) une.push(prendre((n) => ok(n) && une.every((u) => u.couleur !== n.couleur)));
+}
+// Puis tout ce qui est paru ces derniers jours, jour par jour.
+const jours = parJour(reste).slice(0, 5);
+const recentes = jours.flatMap((j) => j.liste);
+const tuiles = grandes.map((p) => ({ p, une: derniere(p, [...une, ...recentes]) }));
+const vues = [...une, ...recentes, ...tuiles.map((t) => t.une)];
+const rubriques = Object.entries(RUBRIQUES).map(([id, r]) => ({ ...r, liste: reste.filter((n) => n.rubrique === id && !vues.includes(n)) })).filter((r) => r.liste.length);
+const tableaux = [['Open', parEtat.filter((p) => p.status === 'active')], ['Paused, unknown or closed', parEtat.filter((p) => p.status !== 'active')]];
+---
+<Base path="/" ld={[{ '@context': 'https://schema.org', '@type': 'Organization', name: 'DigitalCollectible', url: 'https://digitalcollectible.net/', logo: 'https://digitalcollectible.net/apple-touch-icon.png' }]}>
+  <div class="manchette">
+    <h1>News on digital collectibles, web3 and pop culture</h1>
+  </div>
+  <Chaines />
+  <section class="une" aria-label="Top stories">
+    {une.map((n, i) => (
+      <article class={`c-${n.couleur}`}>
+        <Objet nom={n.visuel} sizes={i ? '(max-width:560px) 110px, (max-width:860px) 180px, 18vw' : '(max-width:860px) 38vw, 32vw'} vite tete={!i} />
+        <div>
+          <h2><a href={n.lien} rel={n.maison ? undefined : 'noopener'}>{n.titre}</a></h2>
+          {n.resume && <p>{i ? n.resume : n.extrait.replace(/(?<=[.!?]) [^.!?]*…$/, '')}</p>}
+          <Origine n={n} />
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <div class="cadre fil">
+  <section class="jours" aria-label="Latest news">
+    <div class="titre"><h2>Latest news</h2><p>Feeds read on <time datetime={majFlux}>{jour(majFlux)}</time></p></div>
+    {jours.map((j) => (
+      <div>
+        <h3><span data-jour={j.date}>{j.nom}</span> <time datetime={j.date}>{jour(j.date)}</time></h3>
+        <ol>
+          {j.liste.map((n, i) => (
+            <li>
+              <div class={`vignette c-${n.couleur}`}><Objet nom={n.visuel} sizes={`(max-width:560px) 66px, ${!i && j.liste.length % 2 ? 180 : 90}px`} /></div>
+              <div><h4><a href={n.lien} rel={n.maison ? undefined : 'noopener'}>{n.titre}</a></h4>{n.resume && <p class="court">{n.resume}</p>}<Origine n={n} dater={false} /></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </section>
+
+  <section class="cote" aria-label="The big platforms">
+    <div class="titre"><h2>The big platforms</h2><a href="/platforms/">All platforms</a></div>
+    <ul class="tuiles">{tuiles.map((t) => <Tuile {...t} />)}</ul>
+  </section>
+  </div>
+
+  <section class="cadre rubriques differe" aria-label="News by topic">
+    {rubriques.map((r) => (
+      <div>
+        <div class={`vignette c-${r.couleur}`}><h2>{r.nom}</h2><Objet nom={r.visuel} sizes="(max-width:560px) 50vw, 18vw" /></div>
+        <ul>{r.liste.slice(0, 3).map((n) => <li><Breve n={n} /></li>)}</ul>
+        {r.liste.length > 3 && <details><summary>Show {r.liste.length - 3} older</summary>
+          <ul>{r.liste.slice(3).map((n) => <li><Breve n={n} /></li>)}</ul></details>}
+      </div>
+    ))}
+  </section>
+
+  <section id="status" class="cadre releve differe" aria-label="Who is open, who has closed">
+    <h2>Who is open, who has closed</h2>
+    <div>
+      {tableaux.map(([nom, liste]) => (
+        <div>
+          <h3>{nom}</h3>
+          <ul>{liste.map((p) => <li><a href={`/platforms/${p.slug}/`}>{p.nomCourt}</a> <span><Etat etat={p.status} /> as of <time datetime={p.status_date}>{jour(p.status_date)}</time></span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

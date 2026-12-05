@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { objets as o1 } from './objets.js';
+import { objets2 } from './objets2.js';
+const objets = { ...o1, ...objets2 };
+const T = 1400, N = 150;
+const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true });
+r.setSize(T, T); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.14;
+// Studio : grandes boîtes à lumière pour de vrais reflets
+const st = new THREE.Scene(); st.background = new THREE.Color('#8f8f96');
+const bl = (w, h, p, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i, i), side: 2 })); m.position.set(...p); m.lookAt(0, 0, 0); st.add(m); };
+bl(7, 5, [-5, 6, 5], 5); bl(2, 8, [7, 2, 3], 4); bl(10, 3, [0, 7, -6], 3); bl(20, 20, [0, -6, 0], 0.5);
+const env = new THREE.PMREMGenerator(r).fromScene(st, 0.02).texture;
+const halton = (i, b) => { let f = 1, x = 0; while (i) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; };
+window.noms = Object.keys(objets);
+window.rendre = (nom) => {
+  const s = new THREE.Scene(); s.environment = env; s.environmentIntensity = 0.5;
+  const o = objets[nom](); s.add(o); o.traverse((m) => { for (const x of [m.material].flat()) if (x) x.shadowSide = THREE.DoubleSide; }); o.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(o, true); o.position.y -= b.min.y; o.updateMatrixWorld(true); b.setFromObject(o, true);
+  const c = b.getCenter(new THREE.Vector3()), R = b.getBoundingSphere(new THREE.Sphere()).radius;
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: '#16131a', opacity: 0.62 })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; s.add(sol);
+  const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 100), d = R / Math.sin(10 * Math.PI / 180) * 1.14;
+  cam.position.set(0, d * 0.2, d * 0.98).add(c); cam.lookAt(c);
+  const li = new THREE.DirectionalLight('#fff', 4); li.castShadow = true; li.shadow.mapSize.set(2048, 2048); li.shadow.bias = -0.0008; li.shadow.normalBias = 0.004; li.shadow.radius = 2;
+  Object.assign(li.shadow.camera, { left: -R * 1.7, right: R * 1.7, top: R * 1.7, bottom: -R * 1.7, near: 0.1, far: 40 }); li.target.position.copy(c); s.add(li, li.target);
+  const acc = new Float32Array(T * T * 4), px = new Uint8Array(T * T * 4), gl = r.getContext();
+  for (let i = 1; i <= N; i++) {
+    // 55 % de lumière principale adoucie, 45 % de ciel : ombres douces et creux marqués
+    const u = halton(i, 2), v = halton(i, 3), p = new THREE.Vector3();
+    if (i % 20 < 11) { p.set(-4 + (u - 0.5) * 4, 8, 5 + (v - 0.5) * 4); } else { const a = u * 6.283, z = 0.12 + 0.88 * v, q = Math.sqrt(1 - z * z); p.set(q * Math.cos(a), z, q * Math.sin(a)).multiplyScalar(10); }
+    li.position.copy(p).add(c); cam.setViewOffset(T, T, halton(i, 5) - 0.5, halton(i, 7) - 0.5, T, T);
+    r.render(s, cam); gl.readPixels(0, 0, T, T, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let k = 0; k < acc.length; k++) acc[k] += px[k];
+  }
+  const cv = document.createElement('canvas'); cv.width = cv.height = T; const x = cv.getContext('2d'), im = x.createImageData(T, T);
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+    const e = ((T - 1 - j) * T + i) * 4, f = (j * T + i) * 4, a = acc[e + 3] / N; const bord = Math.min(1, Math.min(i, j, T - i, T - j) / (T * 0.13)); im.data[f + 3] = a > 140 ? a : Math.max(0, (a - 24) / 116 * 140) * bord * bord * (3 - 2 * bord);
+    for (let k = 0; k < 3; k++) im.data[f + k] = a ? Math.min(255, acc[e + k] / N / a * 255) : 0;
+  }
+  x.putImageData(im, 0, 0); return cv.toDataURL('image/png');
+};
+window.pret = true;
+</script>

@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bande from '../../components/Bande.astro';
+import Tuile from '../../components/Tuile.astro';
+import { vitrine, grandes, chaines, plateformes, ETATS, CATEGORIES } from '../../../lib/donnees.mjs';
+const filtres = [
+  { id: 'category', nom: 'Category', options: Object.entries(CATEGORIES) },
+  { id: 'chain', nom: 'Chain', options: chaines.map((c) => [c.id, c.nom]) },
+  { id: 'status', nom: 'Status', options: Object.entries(ETATS) },
+];
+---
+<Base path="/platforms/" title="Digital collectibles platforms: full list"
+  ld={[{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: vitrine.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `https://digitalcollectible.net/platforms/${p.slug}/` })) }]}
+  description="Every digital collectibles platform we follow, with its status and the date of that status. Filter by category, chain or status.">
+  <div class="tete tete--blanche"><div class="cadre">
+    <h1>All platforms</h1>
+    <form class="filtres-p" id="filtres">
+      {filtres.map((f) => (
+        <label>{f.nom}
+          <select name={f.id}><option value="">All</option>{f.options.map(([v, n]) => <option value={v}>{n}</option>)}</select>
+        </label>
+      ))}
+      <button type="reset">Clear filters</button>
+      <output aria-live="polite">{plateformes.length} platforms</output>
+    </form>
+  </div></div>
+  <ul class="tuiles">{grandes.map((p, i) => <Tuile p={p} vite={i < 3} texte={p.sells} niveau="h2" />)}</ul>
+  <ul class="bandes bandes--calmes">{vitrine.filter((p) => !grandes.includes(p)).map((p) => <Bande p={p} />)}</ul>
+  <div class="cadre"><p class="aucune" hidden>No platform matches these three filters together. Clear one to see more.</p></div>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filtres')!;
+  const fiches = [...document.querySelectorAll<HTMLElement>('.tuile,.bande')];
+  const cles = { category: 'categorie', chain: 'chaine', status: 'etat' } as const;
+  const champ = (k: string) => form.elements.namedItem(k) as HTMLSelectElement;
+
+  function filtrer() {
+    const url = new URL(location.href);
+    let n = 0;
+    for (const k in cles) {
+      if (champ(k).value) url.searchParams.set(k, champ(k).value); else url.searchParams.delete(k);
+    }
+    for (const f of fiches) {
+      f.hidden = Object.entries(cles).some(([k, d]) => champ(k).value && f.dataset[d] !== champ(k).value);
+      if (!f.hidden) n++;
+    }
+    document.querySelector<HTMLElement>('.aucune')!.hidden = n > 0;
+    form.querySelector('output')!.textContent = `${n} platform${n === 1 ? '' : 's'}`;
+    history.replaceState(null, '', url);
+  }
+  const demande = new URLSearchParams(location.search);
+  for (const k in cles) {
+    champ(k).value = demande.get(k) || '';
+    if (champ(k).selectedIndex < 0) champ(k).value = '';
+  }
+  form.addEventListener('change', filtrer);
+  form.addEventListener('reset', () => setTimeout(filtrer));
+  filtrer();
+</script>

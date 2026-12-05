@@ -1,0 +1,8 @@
+---
+// Une nouvelle en liste : titre, extrait, date, source.
+import Origine from './Origine.astro';
+const { n } = Astro.props;
+---
+<h3><a href={n.lien} rel={n.maison ? undefined : 'noopener'}>{n.titre}</a></h3>
+{n.resume && <p class="court">{n.resume}</p>}
+<Origine n={n} />

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Objet from '../components/Objet.astro';
+import { t } from '../../moteur/lib/i18n.mjs';
+---
+<Base path="/404.html" altPaths={{}} title="Page not found" description={t('en', 'floora.404.d')} noindex>
+  <div class="tete tete--groupe"><div class="cadre">
+    <h1>{t('en', 'floora.404.t')}</h1>
+    <p>{t('en', 'floora.404.d')}</p>
+    <p><a class="bouton" href="/">Read the latest news</a></p>
+    <Objet nom="boite" sizes="420px" vite />
+  </div></div>
+</Base>

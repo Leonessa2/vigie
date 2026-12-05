@@ -1,0 +1,21 @@
+{
+  "name": "vigie",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#site/extensions": "./lib/extensions.mjs",
+    "#site/socle": "./lib/socle.mjs",
+    "#site/gabarit": "./src/layouts/Base.astro"
+  },
+  "scripts": {
+    "moteur": "bash outils/prendre_moteur.sh",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.2.8",
+    "js-yaml": "^5.2.1"
+  }
+}

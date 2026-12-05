@@ -1,0 +1,54 @@
+moteur:
+  version: "1.3.0"
+  dictionnaires: sites/digitalcollectible/i18n
+
+site:
+  domain: digitalcollectible.net
+  brand: DigitalCollectible
+  tagline: { en: "News on digital collectibles, web3 and pop culture" }
+  description:
+    en: "News on digital collectibles, web3 and pop culture, with the big platforms of the sector: what is new, what is open and what has closed."
+
+languages:
+  default: en
+  active: [en]
+
+seo:
+  title_template: "%s | DigitalCollectible"
+  home_title: { en: "digital collectibles and web3 news" }
+
+# Pas de palette_nuit : le site n'a qu'un thème.
+identity:
+  theme: antenne
+  langues_dans: pied
+  palette:
+    primary: "#16131a"
+    accent: "#ffc21a"
+    danger: "#b3160a"
+    bg: "#ffffff"
+    surface: "#ffffff"
+    text: "#16131a"
+    muted: "#57525f"
+  fonts:
+    heading: "'Anybody','Anybody secours','Arial Narrow',sans-serif"
+    body: "'Schibsted Grotesk','Schibsted secours','Segoe UI',system-ui,sans-serif"
+    files:
+      - { famille: "Schibsted Grotesk", fichier: "/fonts/schibsted-grotesk-latin.woff2", graisses: "400 800" }
+      - { famille: "Anybody", fichier: "/fonts/anybody-latin.woff2", graisses: "400 900" }
+
+nav:
+  - { href: /, cle: nav.news, pret: true }
+  - { href: /articles/, cle: nav.articles, pret: true }
+  - { href: /platforms/, cle: nav.platforms, pret: true }
+  - { href: /tokenized/, cle: nav.tokenized, pret: true }
+  - { href: /closed/, cle: nav.closed, pret: true }
+  - { href: /about/, cle: nav.about, pret: true }
+
+# À compléter avant la mise en ligne. L'adresse « .invalid » n'est jamais
+# affichée : src/pages/legal/[doc].astro la remplace par une mention claire.
+legal_info:
+  contact: "a-completer@exemple.invalid"
+  # Vérifié le 05/12/2026 sur hostinger.com/legal/universal-terms-of-service-agreement (entité pour l'UE)
+  # et cloudflare.com/privacypolicy/.
+  host: "Hostinger International Limited, 61 Lordou Vironos str., 6023 Larnaca, Cyprus. Traffic passes through Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA"
+  updated: "2026-12-05"

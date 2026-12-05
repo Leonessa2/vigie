@@ -1,0 +1,11 @@
+---
+// Objet de collection générique, fabriqué par outils/visuels : jamais une image de marque.
+import tailles from '../../lib/visuels.json';
+const { nom, haut, vite = false, tete = false } = Astro.props;
+const [l, h] = tailles[nom];
+// `haut` : hauteurs d'affichage sur téléphone, tablette et PC.
+const large = (x) => `${Math.min(460, Math.round((x * l) / h))}px`;
+const sizes = haut ? `(max-width:560px) ${large(haut[0])}, (max-width:860px) ${large(haut[1])}, ${large(haut[2])}` : Astro.props.sizes || '45vw';
+---
+<img class="objet" src={`/visuels/${nom}-p.webp`} srcset={`/visuels/${nom}-m.webp ${Math.round(l / 4)}w, /visuels/${nom}-p.webp ${Math.round(l / 2)}w, /visuels/${nom}.webp ${l}w`}
+  sizes={sizes} width={l} height={h} alt="" loading={vite || tete ? 'eager' : 'lazy'} fetchpriority={tete ? 'high' : undefined} decoding="async" />

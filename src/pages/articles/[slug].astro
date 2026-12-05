@@ -1,0 +1,46 @@
+---
+// Un article écrit pour le site : la page entière, avec ses plateformes citées.
+import { existsSync } from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import Etat from '../../components/Etat.astro';
+import Objet from '../../components/Objet.astro';
+import Nouvelles from '../../components/Nouvelles.astro';
+import { articles, nouvelles, jour } from '../../../lib/donnees.mjs';
+export const getStaticPaths = () => articles.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+const { a } = Astro.props;
+const U = 'https://digitalcollectible.net';
+const partage = `/visuels/partage/article-${a.slug}.jpg`;
+const image = existsSync(`public${partage}`) ? partage : null;
+const autres = articles.filter((x) => x !== a).slice(0, 3);
+const suite = autres.length ? autres : nouvelles.filter((n) => !n.maison).slice(0, 3);
+const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.titre, description: a.resume,
+  datePublished: a.date, dateModified: a.date, url: `${U}${a.lien}`, inLanguage: 'en',
+  ...(image && { image: `${U}${image}` }),
+  author: { '@type': 'Organization', name: 'DigitalCollectible desk', url: `${U}/about/` },
+  publisher: { '@type': 'Organization', name: 'DigitalCollectible', url: `${U}/`, logo: { '@type': 'ImageObject', url: `${U}/apple-touch-icon.png` } } };
+---
+<Base path={a.lien} title={a.titre} description={a.resume} image={image} ld={[ld]}
+  crumbs={[{ name: 'Home', url: '/' }, { name: 'Articles', url: '/articles/' }, { name: a.titre }]}>
+  <Fragment slot="tete"><meta property="article:published_time" content={a.date} /><meta property="article:section" content="Digital collectibles" /></Fragment>
+  <article>
+    <div class={`tete tete--article c-${a.couleur}`}><div class="cadre">
+      <div>
+        <h1>{a.titre}</h1>
+        <p class="chapo">{a.resume}</p>
+        <p class="signe">By the DigitalCollectible desk · <time datetime={a.date.slice(0, 10)}>{jour(a.date)}</time> · {a.minutes} min read</p>
+      </div>
+      <Objet nom={a.visuel} haut={[170, 220, 340]} tete />
+    </div></div>
+    <div class="cadre lecture">
+      <div class="prose" set:html={a.html} />
+      {a.citees.length > 0 && <aside>
+        <h2>Platforms in this article</h2>
+        <ul class="voisines">{a.citees.map((p) => <li><a href={`/platforms/${p.slug}/`}>{p.name}</a> <span><Etat etat={p.status} /> as of <time datetime={p.status_date}>{jour(p.status_date)}</time></span></li>)}</ul>
+      </aside>}
+    </div>
+  </article>
+  <section class="cadre plus" aria-label={autres.length ? 'More articles' : 'Latest news'}>
+    <h2>{autres.length ? 'More articles' : 'Latest news'}</h2>
+    <Nouvelles liste={suite} />
+  </section>
+</Base>

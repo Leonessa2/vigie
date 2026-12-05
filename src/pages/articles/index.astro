@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nouvelles from '../../components/Nouvelles.astro';
+import { articles } from '../../../lib/donnees.mjs';
+---
+<Base path="/articles/" title="Articles on digital collectibles"
+  description="Articles written by DigitalCollectible on digital collectibles platforms, web3 and pop culture, with their sources.">
+  <div class="tete tete--blanche"><div class="cadre">
+    <h1>Articles</h1>
+    <p>Written by DigitalCollectible. Every fact links to its source.</p>
+  </div></div>
+  <div class="cadre plus">
+    {articles.length ? <Nouvelles liste={articles} niveau="h2" /> : <p>No article yet.</p>}
+  </div>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Objet from './Objet.astro';
+import Origine from './Origine.astro';
+const { liste, nommer = true, niveau: H = 'h3' } = Astro.props;
+---
+<ol class="nouvelles">
+  {liste.map((n) => (
+    <li>
+      <span class={`vignette c-${n.couleur}`}><Objet nom={n.visuel} sizes="110px" /></span>
+      <div>
+        <H><a href={n.lien} rel={n.maison ? undefined : 'noopener'}>{n.titre}</a></H>
+        {n.extrait && <p>{n.extrait}</p>}
+        <Origine n={n} nommer={nommer} />
+      </div>
+    </li>
+  ))}
+</ol>
