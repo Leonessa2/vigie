@@ -1,0 +1,33 @@
+# Mesure, depuis GitHub, si les flux et les sources du site répondent.
+# Ne publie rien, n'écrit rien dans le dépôt, n'utilise aucun secret.
+name: Mesure des sources
+
+on:
+  push:
+    branches: [maquette-j1]
+    paths: [donnees/**, outils/releve.mjs, outils/mesure.mjs, lib/reglages.mjs, .github/workflows/mesure.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'   # chaque lundi à 6 h 17 (UTC)
+
+permissions:
+  contents: read
+
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Adresses qui répondent
+        run: |
+          node outils/mesure.mjs | tee mesure.txt
+          echo "::notice title=Mesure des sources::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' mesure.txt)"
+      - name: Relève des flux (essai, rien n'est enregistré)
+        run: |
+          node outils/releve.mjs > releve.txt 2>&1 || true
+          grep -v '^  +' releve.txt | tee releve-court.txt
+          echo "::notice title=Relève des flux::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' releve-court.txt)"
